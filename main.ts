@@ -35,6 +35,9 @@ writeFileSync(\`/output/\${file.slice(0, -3)}.out\`,
 if (entry.length < 1 || entry.length > 1000) {
   throw new Error(`entry is ${entry.length} chars, outside the 1-1000 gate`);
 }
+if (!entry.includes("readdirSync('/input')") || !entry.includes("`/output/")) {
+  throw new Error("entry must read /input/<id>.in and write /output/<id>.out");
+}
 const outDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
 mkdirSync(outDir, { recursive: true });
 writeFileSync(join(outDir, "entry.txt"), entry, "utf8");
