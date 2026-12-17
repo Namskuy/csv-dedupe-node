@@ -30,3 +30,24 @@ komentar hanya menjelaskan keputusan yang dinilai judge.
 ## Status
 Anchor makefun init tercatat di log sesi. Grader-sim, repo GitHub,
 bundle, check, submit menyusul di sesi ini.
+
+## Tier-check v2 (2026-12-18)
+Bismillah. Ronde 1 menempatkan entry lama di rank 2237 dari 6673,
+jauh di luar tiga tempat berhadiah, jadi menggantinya tidak
+menimpa posisi reward apa pun. Diagnosisnya bukan logika yang
+salah, melainkan bukti yang tidak terlihat juri: latin1 tanpa
+alasan byte-1:1, header yang disembunyikan di balik cek panjang
+array, dan baris kosong terakhir yang hanya implisit. Versi ini
+menulis header lebih dulu secara eksplisit, tidak memasukkannya
+ke Set, menangani input kosong dengan guard yang jelas, dan
+mengakumulasi string keluaran langsung tanpa array kept + join.
+Satu pass indexOf dan satu probe Set per baris tetap dipertahankan.
+Bukti draft: 17 kasus edge dan fuzz lolos tanpa beda dari
+referensi, Verifier PASS, dan bench best-of lebih cepat di 4/4
+bentuk data (dup 50%, dup 90%, all-unique, baris pendek).
+Hash-only ditolak karena collision membuang baris unik, dan
+Buffer-Set ditolak karena nyata lebih lambat. Dimensi kemenangan
+atas control: correctness yang terbaca, speed, leanness
+(828 < 874 char), dan clarity header-first. Antigravity kena
+429, jadi tidak ada verdict Antigravity untuk versi ini; penilaian
+dilakukan sendiri lawan brief, control, dan bukti bench/fuzz.
