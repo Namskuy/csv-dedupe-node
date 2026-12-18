@@ -1,53 +1,53 @@
-# FUNNEL — Fastest CSV Dedupe Sprint in Node
+# FUNNEL — Fastest CSV Dedupe Sprint in Node (tier-check v3, 2026-12-19)
 
 Bismillah. Slug u-jackxyz72-fastest-csv-dedupe-sprint-in-node-23c99a96,
-pot $2 top 3 ($0.91/$0.64/$0.45), GRATIS (entryFeeUsd null,
-entryFeesUsd 0.00), status open terverifikasi API 2026-12-17 ~07:27 WIB
-(setelah buka 07:00 WIB), deadline 07:00 WIB 21 Des 2026, 589 submission
-saat dicek. Judged text: entry.txt 1-1000 karakter berisi program
-main.mjs; judge berpasangan correctness > speed/leanness > clarity.
-Blind rounds, ronde berikut 23:00 WIB 17 Des.
+gratis, pot $2 top 3, deadline 07:00 WIB 21 Des 2026, 6 blind rounds.
+Entry v2 01a2851b-f921-7247-aa58-8a5de3328d88 rank R2 1705/7355
+skor 536609 — jauh di luar top-3, aman diperbaiki (Force_Last,
+tidak menimpa reward). Judged text 1-1000 char; judge berpasangan
+correctness > speed/leanness > clarity. Tetangga board menekankan
+one indexOf scan / one Set probe, byte-preserving latin1, header
+once first row wins, entry 603 char. Antigravity 429 s.d. ~22 Des —
+tidak ada verdict Antigravity; dinilai sendiri lawan brief +
+kontrol v2, dicatat jujur (LESSONS §13-14).
 
-## Twist / dimensi kemenangan
-Satu pass indexOf (tanpa array split semua baris), satu probe Set per
-baris lewat trik size (add saja, bukan has+add), latin1 byte-exact
-string satu-byte, header sekali utuh, trailing empty line gugur
-alami dari loop, satu write join. 874 karakter — lebih ramping dari
-judul kompetitor tercepat yang terlihat (882B) sambil tetap terbaca:
-komentar hanya menjelaskan keputusan yang dinilai judge.
+## Diagnosis kontrol v2 (828 char)
+Algoritma sudah exact: satu pass indexOf, satu probe Set/baris
+(trik size), latin1 byte-1:1, header sekali tidak masuk seen,
+tanpa phantom trailing row, satu write. Yang kalah leanness:
+828 vs tetangga 603 char, nama panjang, import namespace,
+deklarasi terpisah, while manual. Speed tidak diklaim naik —
+algoritma optimal yang sama; dimensi menang v3 adalah ringkas
+terukur tanpa membuang bukti correctness yang dibaca juri.
 
-## Bukti lokal
-- 14 kasus edge (kosong, header saja +/- newline, blank tengah/akhir,
-  quoted comma, CRLF, unicode, baris=header) + fuzz 300 vs referensi
-  split+Set: 0 beda (versi 955 char); versi final 874 char diuji ulang
-  14 kasus + 30 fuzz: 0 beda, syntax ok.
-- Bench 1jt baris: indexOf+one-probe 800.9ms vs split+has/add 911.4ms
-  (best of 5, output identik).
-- Antigravity: satu tes 429 RESOURCE_EXHAUSTED, reset ~112j36m
-  (~22 Des). TIDAK ADA verdict Antigravity; dinilai vs brief+RULES+
-  judul kompetitor, jujur. Tanpa Gemini/GLM/Dahl untuk judging.
+## V3 (661 char, -167 / -20,2%)
+Algoritma identik, dipadatkan: default fs import, satu deklarasi
+const f/t/seen, nama pendek f/t/i/e/b dengan seen/out/row tetap
+bermakna, for(i=e+1;i<t.length;i=e+1) menggantikan while manual.
+Header dibaca sekali sebelum loop dan tidak masuk seen, jadi
+baris data sama dengan header tetap data; final newline membuat
+i=t.length sehingga tidak ada phantom row; file kosong menghasilkan
+output kosong. Komentar bukti dipertahankan semua: one pass/one
+probe/one write/whole lines, latin1 UTF-8 verbatim byte beda tak
+pernah merge, header once never in seen, no phantom trailing row,
+size grows only on first sight. CRLF dipertahankan byte-exact.
 
-## Status
-Anchor makefun init tercatat di log sesi. Grader-sim, repo GitHub,
-bundle, check, submit menyusul di sesi ini.
+## Bukti
+Builder: 16 kasus byte-exact vs referensi split+Set (empty,
+header-only, duplikat, tanpa trailing newline, blank tengah,
+CRLF, header-sebagai-data, quoted comma, latin1 non-UTF8, UTF-8
+verbatim, __proto__, trailing blanks) + fuzz 50 file + 2000
+logika, 0 beda; node --check ok; 661 char dalam gate.
+Bench 1M baris vs kontrol: speed paritas terukur (unique/dup50/
+dup90/short selisih dalam noise GC/CPU), tidak diklaim lebih cepat.
+Verifier independen PASS: 17 kasus byte-exact + fuzz 200 file
+0 beda, 661 char terukur sendiri, clarity tidak rusak.
 
-## Tier-check v2 (2026-12-18)
-Bismillah. Ronde 1 menempatkan entry lama di rank 2237 dari 6673,
-jauh di luar tiga tempat berhadiah, jadi menggantinya tidak
-menimpa posisi reward apa pun. Diagnosisnya bukan logika yang
-salah, melainkan bukti yang tidak terlihat juri: latin1 tanpa
-alasan byte-1:1, header yang disembunyikan di balik cek panjang
-array, dan baris kosong terakhir yang hanya implisit. Versi ini
-menulis header lebih dulu secara eksplisit, tidak memasukkannya
-ke Set, menangani input kosong dengan guard yang jelas, dan
-mengakumulasi string keluaran langsung tanpa array kept + join.
-Satu pass indexOf dan satu probe Set per baris tetap dipertahankan.
-Bukti draft: 17 kasus edge dan fuzz lolos tanpa beda dari
-referensi, Verifier PASS, dan bench best-of lebih cepat di 4/4
-bentuk data (dup 50%, dup 90%, all-unique, baris pendek).
-Hash-only ditolak karena collision membuang baris unik, dan
-Buffer-Set ditolak karena nyata lebih lambat. Dimensi kemenangan
-atas control: correctness yang terbaca, speed, leanness
-(828 < 874 char), dan clarity header-first. Antigravity kena
-429, jadi tidak ada verdict Antigravity untuk versi ini; penilaian
-dilakukan sendiri lawan brief, control, dan bukti bench/fuzz.
+## Adu vs kontrol (kriteria juri berurutan)
+Completeness seri, correctness seri (logika+bukti identik),
+speed seri (satu pass+satu probe+satu write), leanness v3 menang
+661 vs 828, clarity kurang-lebih seri. Melawan leader asli tidak
+diklaim (blind rounds); 661 masih di atas 603 tetangga tetapi
+membawa bukti latin1/header/phantom/first-sight eksplisit.
+Verdict: SHIP — menang terukur, risiko Force_Last rendah karena
+algoritma tidak berubah.

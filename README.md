@@ -8,7 +8,7 @@ One-pass Node CSV dedupe: header once unchanged, exact duplicate data
 rows removed keeping first occurrence and original order, rows compared
 as whole lines, one trailing empty line ignored, every output line
 newline-terminated. `main.ts` writes the entry program (`main.mjs`,
-874 chars) to `/output/entry.txt` for judging.
+661 chars) to `/output/entry.txt` for judging.
 
 ## How it is fast
 
